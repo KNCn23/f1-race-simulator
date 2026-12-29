@@ -17,4 +17,4 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
-      - run: npm run sim -- race --seed 1
+      - run: npm run sim -- whatif --driver HAM --stop 2 --earlier 2

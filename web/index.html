@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What if they had pitted earlier? Bahrain 2024</title>
+<meta name="description" content="Move a pit stop in the real 2024 Bahrain Grand Prix and see what it would have cost or gained.">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%23222' stroke='%23d9303e' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>What if they had pitted earlier?</h1>
+  <p>Bahrain Grand Prix, 2 March 2024. Pick a driver and drag a pit stop. The race is replayed from the real lap times, traffic included.</p>
+</header>
+
+<main>
+  <fieldset class="drivers">
+    <legend>Driver, in finishing order</legend>
+    <div id="drivers"></div>
+  </fieldset>
+
+  <div class="wall">
+    <section class="race" aria-labelledby="race-title">
+      <div class="race-head">
+        <h2 id="race-title"></h2>
+        <button type="button" id="reset">Back to the real stops</button>
+      </div>
+      <div class="plot" id="plot">
+        <div class="strip real" id="strip-real"></div>
+        <div class="strip mine" id="strip"></div>
+        <svg id="chart" role="img" aria-labelledby="chart-title"><title id="chart-title"></title></svg>
+        <div id="tip" hidden></div>
+      </div>
+      <ul class="legend">
+        <li><i class="key what"></i>What if, with 10-90% range</li>
+        <li><i class="key was"></i>Real race</li>
+        <li><i class="key rival"></i>Nearest rivals, as they really drove</li>
+      </ul>
+      <p class="note">Higher is further ahead, measured against a steady race pace. A drop is a pit stop.</p>
+    </section>
+
+    <aside>
+      <div class="board" id="board" aria-live="polite"></div>
+      <p class="verdict" id="verdict"></p>
+      <form class="stops" id="stops" aria-label="Pit stops"></form>
+      <p class="error" id="error" role="alert"></p>
+    </aside>
+  </div>
+
+  <section class="chances" aria-labelledby="chances-title">
+    <h2 id="chances-title">Where the driver would have finished</h2>
+    <div id="chances"></div>
+  </section>
+
+  <details>
+    <summary>Lap-by-lap numbers</summary>
+    <div class="scroll"><table id="table"></table></div>
+  </details>
+
+  <section class="about">
+    <h2>How far to trust it</h2>
+    <p>A race that never happened cannot be measured. In simulated races, where the alternative can be run, this method misses the time gained by about 3 seconds on average and is about 1 second too pessimistic. The true value lies inside the range 8 times out of 10. Treat differences of a second or two as a tie.</p>
+    <p>Rivals keep their real stops. In reality a team would often have answered an early stop with one of its own. Medium tyres are an assumption, because nobody used them in this race.</p>
+    <p><a href="https://github.com/KNCn23/f1-race-simulator">Code, model and validation on GitHub</a></p>
+  </section>
+</main>
+
+<footer>Lap data from <a href="https://openf1.org">OpenF1</a>, shared under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>. Unofficial project, not affiliated with Formula 1.</footer>
+<script type="module" src="js/web/app.js"></script>
+</body>
+</html>

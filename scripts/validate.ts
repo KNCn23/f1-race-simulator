@@ -8,7 +8,7 @@ import { simulateRace } from "../src/simulate.ts";
 import type { Scenario } from "../src/types.ts";
 import { replay, shiftStop, toLapRows, whatIf } from "../src/whatif.ts";
 import { fitLapTimes } from "./calibrate.ts";
-import { loadLaps } from "../src/openf1.ts";
+import { loadLaps } from "./raw.ts";
 
 const RUNS = 2000;
 const actual = new Map(bahrain2024Actual.map((a) => [a.driver, a]));

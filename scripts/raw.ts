@@ -1,5 +1,6 @@
 /** Typed access to the raw OpenF1 files plus the per-lap table derived from them. */
 import { readFileSync } from "node:fs";
+import { type LapRow, withGaps } from "../src/laps.ts";
 
 interface RawLap { driver_number: number; lap_number: number; lap_duration: number | null; is_pit_out_lap: boolean }
 interface RawStint { driver_number: number; stint_number: number; lap_start: number; lap_end: number; compound: string; tyre_age_at_start: number }
@@ -15,25 +16,10 @@ export function readRaw<T>(name: string): T[] {
   }
 }
 
-export interface LapRow {
-  driver: string;
-  lap: number;
-  time: number;
-  /** Race time when crossing the line at the end of this lap. */
-  cum: number;
-  compound: string;
-  age: number;
-  inLap: boolean;
-  outLap: boolean;
-  /** Gap to the car ahead at the start of the lap (Infinity for the leader). */
-  gapAhead: number;
-  carAhead: string | null;
-}
-
 export function loadLaps(session: string): LapRow[] {
   const raw = readRaw<RawLap>(`${session}-laps`);
   const stints = readRaw<RawStint>(`${session}-stints`);
-  const rows: LapRow[] = [];
+  const rows: Parameters<typeof withGaps>[0] = [];
   for (const { driver_number: num, name_acronym: driver } of readRaw<RawDriver>(`${session}-drivers`)) {
     const mine = stints.filter((s) => s.driver_number === num).sort((a, b) => a.stint_number - b.stint_number);
     let cum = 0;
@@ -48,23 +34,10 @@ export function loadLaps(session: string): LapRow[] {
         age: stint.tyre_age_at_start + l.lap_number - stint.lap_start,
         inLap: mine.some((s) => s.lap_end === l.lap_number && s !== mine.at(-1)),
         outLap: l.lap_number === stint.lap_start && stint !== mine[0],
-        gapAhead: Infinity, carAhead: null,
       });
     }
   }
-  const byLap = Map.groupBy(rows, (r) => r.lap);
-  for (const r of rows) {
-    const before = byLap.get(r.lap - 1);
-    const own = before?.find((b) => b.driver === r.driver);
-    if (!before || !own) continue;
-    for (const b of before) {
-      if (b.cum < own.cum && own.cum - b.cum < r.gapAhead) {
-        r.gapAhead = own.cum - b.cum;
-        r.carAhead = b.driver;
-      }
-    }
-  }
-  return rows;
+  return withGaps(rows);
 }
 
 export function loadDrivers(session: string): RawDriver[] {
