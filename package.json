@@ -1,7 +1,7 @@
 {
   "name": "f1-race-simulator",
   "version": "0.1.0",
-  "description": "Lap-by-lap Formula 1 race simulator with Monte Carlo strategy comparison",
+  "description": "What if they had pitted earlier? Replays a real Formula 1 race with other pit stops, on top of a lap-by-lap simulator",
   "license": "MIT",
   "private": true,
   "type": "module",

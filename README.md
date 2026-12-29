@@ -1,14 +1,36 @@
 # F1 Race Simulator
 
-Simulates a Formula 1 race lap by lap: tyre wear, fuel, pit stops, overtaking,
-retirements and safety cars for a full 20-car field. Run one race, or thousands
-to see how a pit strategy holds up against traffic and bad luck.
+**What if Hamilton had pitted two laps earlier?** Replays the real 2024 Bahrain
+Grand Prix with one driver's pit stops changed and shows what it would have
+cost or gained, traffic included.
+
+Underneath is a lap-by-lap race simulator (tyre wear, fuel, pit stops,
+overtaking, retirements, safety cars) that can also run whole races from scratch.
 
 TypeScript with no runtime dependencies. The core does not touch Node APIs, so it can also run in a browser.
 
 ## Run
 
 Needs Node 24 or newer, which runs TypeScript directly. No install step.
+
+```bash
+npm run data:fetch   # once: real lap times from OpenF1, about 1.4 MB
+node src/cli.ts whatif --driver HAM --stop 2 --earlier 2
+```
+
+```
+Bahrain Grand Prix 2024, real race: HAM finished P7 with S3-H-H@12,33
+
+What if       Clear track  In traffic        10-90%  Mean pos  Better  Worse
+------------  -----------  ----------  ------------  --------  ------  -----
+S3-H-H@12,31       -1.3 s      -1.8 s  -4.6 to +1.0      6.63   36.9%   0.3%
+```
+
+He would have been about 2 s slower overall, yet had a 37% chance of finishing a
+place higher: the early stop puts him ahead of Norris on the road. Leave out
+`--earlier` to try every shift up to 6 laps, or pass a full plan with `--strategy`.
+
+The other modes simulate the race from the grid and need no download:
 
 ```bash
 node src/cli.ts race --seed 5 --lap-chart
@@ -25,10 +47,20 @@ S3-H-H@13,33      7.52      7.83  14.1%  reference
 S3-H@22          10.93      3.19  14.1%  +3.41 ± 0.11
 ```
 
-The same seed always gives the same race. Strategies are compared over the same
+The same seed always gives the same result. Strategies are compared over the same
 races, with identical noise and retirements for every car.
 
-## How close is it to a real race?
+## Can the what-if answers be trusted?
+
+The race that did not happen cannot be measured. Two checks are possible:
+
+- Replaying the stops really made returns the real race exactly, for all 20 drivers.
+- In simulated races the alternative can actually be run. Over 469 such cases with one stop moved by 2 or 4 laps, the replay misses the time gained by 2.9 s on average (tyre wear alone: 3.2 s, assuming no change: 3.8 s), and the true value lies inside the 10-90% range 80% of the time. It is about 1 s too pessimistic.
+
+So read the range, not the single number: differences of a second or two are
+within the error. Rivals do not change their own stops in response.
+
+## How close is the simulator to a real race?
 
 Parameters are fitted on the **2023** Bahrain GP. The test is the **2024** race,
 which the fit never sees; the simulator gets its grid, qualifying gaps and actual pit laps.
@@ -44,9 +76,10 @@ which the fit never sees; the simulator gets its grid, qualifying gaps and actua
 | Winner's race time | 95 s too slow over 57 laps |
 
 So tyre behaviour carries over between seasons, but the simulator does **not**
-clearly beat the starting grid at predicting the result. Qualifying gaps
+clearly beat the starting grid at predicting the result from scratch. Qualifying gaps
 understate race pace gaps, 2024 cars were faster than 2023 ones, and overtaking
-is too easy. Use it to compare strategies, not to forecast winners.
+is too easy. Use it to compare strategies, not to forecast winners. The what-if mode avoids
+most of this, because pace and gaps come from the real race.
 
 Every parameter, its source and what is only an assumption: [docs/MODEL.md](docs/MODEL.md).
 
@@ -58,12 +91,12 @@ npm run typecheck
 npm test
 npm run data:fetch   # about 1.4 MB from OpenF1 into data/raw
 npm run data:build   # refit the parameters
-npm run validate     # the table above
+npm run validate     # the numbers above
 ```
 
 ## Related
 
-- [f1-pit-strategy-optimizer](https://github.com/KNCn23/f1-pit-strategy-optimizer) finds the fastest plan for a single car on an empty track. This project tests such plans in a race.
+- [f1-pit-strategy-optimizer](https://github.com/KNCn23/f1-pit-strategy-optimizer) finds the fastest plan for a single car on an empty track. This project tests such plans in traffic.
 - [f1-telemetry-dashboard](https://github.com/KNCn23/f1-telemetry-dashboard) shows real session data.
 
 ## License
