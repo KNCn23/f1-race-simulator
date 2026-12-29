@@ -74,6 +74,22 @@ car does. Cars in the pits do not take part.
 When the race is neutralised, a car brings its next stop forward if it was due
 within 10 laps (assumption).
 
+## What-if replay
+
+[`src/whatif.ts`](../src/whatif.ts) replays one driver's real race with other stops:
+
+1. Each real lap is split into what the model explains (pace, tyre, fuel, pit loss, dirty air) and a residual. The replay changes the model part and keeps the residual, so nothing changes until the first different lap.
+2. The unexplained time of a real stop moves with the stop. Time lost while stuck within 0.5 s of another car is dropped; it is only lost again if the replay gets stuck too.
+3. Catching a rival uses the pass probability above, in both directions. A rival that fails to pass the replayed car is delayed; otherwise rivals keep their real lap times.
+
+Each run draws its own uncertainty: tyre wear (sd 0.01 s per lap) and dirty air
+(sd 0.1 s), both about the difference between the 2023 and 2024 fits, and an error
+of the method itself (sd 0.4 s per lap). The last one was sized on simulated races with
+seeds 101-125 and checked on seeds 1-25.
+
+"Clear track" ignores other cars; "In traffic" is the median of all runs. Rivals
+never change their stops. A lapped driver keeps the number of laps really driven.
+
 ## Left out
 
 Weather, red flags, penalties, damage, lap-1 collisions, tyre warm-up, team

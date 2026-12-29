@@ -26,7 +26,7 @@ test("compare prints one row per strategy", () => {
 });
 
 test("bad input fails with a message instead of a stack trace", () => {
-  for (const args of [["fly"], ["race", "--seed", "1.5"], ["montecarlo", "--runs", "0"], ["compare", "--driver", "NOR"],
+  for (const args of [["fly"], ["whatif"], ["whatif", "--driver", "XXX"], ["whatif", "--driver", "HAM", "--earlier", "2", "--later", "2"], ["race", "--seed", "1.5"], ["montecarlo", "--runs", "0"], ["compare", "--driver", "NOR"],
     ["compare", "--driver", "XXX", "--strategy", "S-H@20"], ["compare", "--driver", "NOR", "--strategy", "H-H@20"], ["race", "--nope"]]) {
     const r = run(...args);
     assert.equal(r.status, 1, args.join(" "));

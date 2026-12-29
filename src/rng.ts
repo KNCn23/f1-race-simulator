@@ -7,7 +7,7 @@
  */
 export const Stream = {
   form: 1, lapNoise: 2, start: 3, pitNoise: 4, slowStop: 5, slowStopSize: 6,
-  retirement: 7, neutralisation: 8, neutralisationLength: 9, overtake: 10,
+  retirement: 7, neutralisation: 8, neutralisationLength: 9, overtake: 10, degradation: 11,
 } as const;
 export type Stream = (typeof Stream)[keyof typeof Stream];
 

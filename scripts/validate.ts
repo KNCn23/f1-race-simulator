@@ -6,8 +6,9 @@ import { monteCarlo } from "../src/montecarlo.ts";
 import { bahrain2024, bahrain2024Actual } from "../src/scenarios.ts";
 import { simulateRace } from "../src/simulate.ts";
 import type { Scenario } from "../src/types.ts";
+import { replay, shiftStop, toLapRows, whatIf } from "../src/whatif.ts";
 import { fitLapTimes } from "./calibrate.ts";
-import { loadLaps } from "./raw.ts";
+import { loadLaps } from "../src/openf1.ts";
 
 const RUNS = 2000;
 const actual = new Map(bahrain2024Actual.map((a) => [a.driver, a]));
@@ -82,3 +83,42 @@ console.log(`   finish inside the 10-90% range: ${covered}/20 (80% expected)`);
 console.log(`   gap to VER: mean absolute error ${mean(errors.map(Math.abs)).toFixed(1)} s, mean error ${mean(errors).toFixed(1)} s`);
 console.log(`   on-track order changes: real ${countSwaps(real.map((r) => ({ ...r, pits: r.inLap || r.outLap })))}, sim mean ${mean(swaps).toFixed(0)}`);
 console.log(`   winner's race time: real ${lead.time.toFixed(0)} s, sim mean ${mean(winnerTimes).toFixed(0)} s (${(mean(winnerTimes) - lead.time).toFixed(0)} s off)`);
+
+console.log("\n4. What-if replay: the strategy really used must give back the real race");
+let worst = 0, wrong = 0;
+for (const e of bahrain2024.entries) {
+  for (let seed = 1; seed <= 50; seed++) {
+    const r = replay(real, bahrain2024.laps, bahrain2024.params, e.driver, e.strategy, e.strategy, seed);
+    worst = Math.max(worst, ...r.cums.map((c, i) => Math.abs(c - cumOf(e.driver, i + 1))));
+    if (r.position !== actual.get(e.driver)!.position) wrong++;
+  }
+}
+console.log(`   20 drivers, 50 seeds: largest time error ${worst.toExponential(1)} s, wrong positions ${wrong}`);
+
+console.log("\n5. What-if replay inside the simulator, where the alternative race can really be run");
+const truth: number[] = [], predicted: number[] = [], clearTrack: number[] = [], moved: number[] = [], movedPredicted: number[] = [];
+let inRange = 0;
+for (let seed = 1; seed <= 25; seed++) {
+  const base = simulateRace(clean, seed);
+  const rows = toLapRows(base);
+  for (const [k, e] of clean.entries.entries()) {
+    if (e.driver === "HUL") continue; // stopped on lap 1, cannot go earlier
+    const by = [-4, -2, 2, 4][(seed + k) % 4]!;
+    const alt = shiftStop(e.strategy, 1 + ((seed + (k >> 2)) % 2), by);
+    const other = simulateRace({ ...clean, entries: clean.entries.map((x) => (x === e ? { ...x, strategy: alt } : x)) }, seed);
+    const [a, b] = [base, other].map((r) => r.classification.find((c) => c.driver === e.driver)!) as [typeof base.classification[0], typeof base.classification[0]];
+    const n = Math.min(a.lapsCompleted, b.lapsCompleted);
+    if (n !== a.lapsCompleted) continue;
+    const w = whatIf(rows, clean.laps, clean.params, e.driver, e.strategy, alt, 100, 1);
+    const gain = a.laps[n - 1]!.cum - b.laps[n - 1]!.cum;
+    truth.push(gain); predicted.push(quantile(w.gains, 0.5)); clearTrack.push(w.clearTrackGain);
+    if (gain >= w.gains[10]! - 0.05 && gain <= w.gains[89]! + 0.05) inRange++;
+    moved.push(a.position - b.position); movedPredicted.push(w.realPosition - w.meanPosition);
+  }
+}
+const mae = (xs: number[], ys: number[]) => mean(xs.map((x, i) => Math.abs(x - ys[i]!)));
+console.log(`   ${truth.length} cases, one stop moved by 2 or 4 laps`);
+console.log(`   time gained: mean true ${mean(truth).toFixed(1)} s, predicted ${mean(predicted).toFixed(1)} s`);
+console.log(`   mean error: replay ${mae(truth, predicted).toFixed(1)} s, tyres only ${mae(truth, clearTrack).toFixed(1)} s, "no change" ${mean(truth.map(Math.abs)).toFixed(1)} s`);
+console.log(`   truth inside the 10-90% range: ${((100 * inRange) / truth.length).toFixed(0)}%`);
+console.log(`   places gained: mean true ${mean(moved).toFixed(2)}, predicted ${mean(movedPredicted).toFixed(2)}`);

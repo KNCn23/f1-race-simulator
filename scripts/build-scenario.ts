@@ -2,7 +2,7 @@
 import { writeFileSync } from "node:fs";
 import { formatStrategy } from "../src/strategy.ts";
 import type { Compound } from "../src/types.ts";
-import { bestLaps, firstAndLastPosition, loadDrivers, loadLaps, loadStints } from "./raw.ts";
+import { bestLaps, firstAndLastPosition, loadDrivers, loadLaps, loadStints } from "../src/openf1.ts";
 
 const quali = bestLaps("2024-quali");
 const pole = Math.min(...quali.values());
