@@ -1,0 +1,62 @@
+{
+  "baseLap": 94.231,
+  "tyres": {
+    "SOFT": {
+      "offset": -0.15,
+      "degradation": 0.133,
+      "life": 24
+    },
+    "HARD": {
+      "offset": 0,
+      "degradation": 0.113,
+      "life": 28
+    },
+    "MEDIUM": {
+      "offset": -0.075,
+      "degradation": 0.123,
+      "life": 26
+    }
+  },
+  "tyreCliff": 0.03,
+  "fuelPerLap": 0.072,
+  "lapNoiseSd": 0.502,
+  "formSd": 0.25,
+  "start": {
+    "loss": 0.872,
+    "perGridSlot": 0.578,
+    "noiseSd": 0.8
+  },
+  "pit": {
+    "inLapLoss": 2.958,
+    "outLapLoss": 21.738,
+    "noiseSd": 0.63,
+    "slowProb": 0.04,
+    "slowMax": 12,
+    "neutralisedFactor": 0.575
+  },
+  "traffic": {
+    "dirtyAirLoss": 0.367,
+    "dirtyAirGap": 2,
+    "attackGap": 1,
+    "minGap": 0.2,
+    "passIntercept": -3.231,
+    "passSlope": 2.803
+  },
+  "retirementPerLap": 0.00284,
+  "neutralisation": {
+    "scProb": 0.35,
+    "vscProb": 0.25,
+    "scLapFactor": 1.45,
+    "catchUpFactor": 1.2,
+    "vscLapFactor": 1.299,
+    "scLaps": [
+      3,
+      6
+    ],
+    "vscLaps": [
+      1,
+      2
+    ],
+    "queueGap": 0.8
+  }
+}

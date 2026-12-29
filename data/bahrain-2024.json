@@ -1,0 +1,246 @@
+{
+  "name": "Bahrain Grand Prix 2024",
+  "laps": 57,
+  "drivers": [
+    {
+      "driver": "VER",
+      "team": "Red Bull Racing",
+      "grid": 1,
+      "qualifyingGap": 0.014,
+      "strategy": "S3-H-S@17,37",
+      "actual": {
+        "position": 1,
+        "laps": 57,
+        "time": 5505.217
+      }
+    },
+    {
+      "driver": "LEC",
+      "team": "Ferrari",
+      "grid": 2,
+      "qualifyingGap": 0,
+      "strategy": "S3-H-H@11,34",
+      "actual": {
+        "position": 4,
+        "laps": 57,
+        "time": 5544.819
+      }
+    },
+    {
+      "driver": "RUS",
+      "team": "Mercedes",
+      "grid": 3,
+      "qualifyingGap": 0.32,
+      "strategy": "S3-H-H@11,31",
+      "actual": {
+        "position": 5,
+        "laps": 57,
+        "time": 5551.984
+      }
+    },
+    {
+      "driver": "SAI",
+      "team": "Ferrari",
+      "grid": 4,
+      "qualifyingGap": 0.342,
+      "strategy": "S3-H-H@14,35",
+      "actual": {
+        "position": 3,
+        "laps": 57,
+        "time": 5530.266
+      }
+    },
+    {
+      "driver": "PER",
+      "team": "Red Bull Racing",
+      "grid": 5,
+      "qualifyingGap": 0.372,
+      "strategy": "S3-H-S@12,36",
+      "actual": {
+        "position": 2,
+        "laps": 57,
+        "time": 5527.683
+      }
+    },
+    {
+      "driver": "ALO",
+      "team": "Aston Martin",
+      "grid": 6,
+      "qualifyingGap": 0.377,
+      "strategy": "S3-H-H@15,41",
+      "actual": {
+        "position": 9,
+        "laps": 57,
+        "time": 5580.008
+      }
+    },
+    {
+      "driver": "NOR",
+      "team": "McLaren",
+      "grid": 7,
+      "qualifyingGap": 0.449,
+      "strategy": "S3-H-H@13,33",
+      "actual": {
+        "position": 6,
+        "laps": 57,
+        "time": 5553.628
+      }
+    },
+    {
+      "driver": "PIA",
+      "team": "McLaren",
+      "grid": 8,
+      "qualifyingGap": 0.518,
+      "strategy": "S3-H-H@12,34",
+      "actual": {
+        "position": 8,
+        "laps": 57,
+        "time": 5561.261
+      }
+    },
+    {
+      "driver": "HAM",
+      "team": "Mercedes",
+      "grid": 9,
+      "qualifyingGap": 0.545,
+      "strategy": "S3-H-H@12,33",
+      "actual": {
+        "position": 7,
+        "laps": 57,
+        "time": 5555.396
+      }
+    },
+    {
+      "driver": "HUL",
+      "team": "Haas F1 Team",
+      "grid": 10,
+      "qualifyingGap": 0.686,
+      "strategy": "S-H-H-S1@1,20,41",
+      "actual": {
+        "position": 16,
+        "laps": 56,
+        "time": 5522.748
+      }
+    },
+    {
+      "driver": "TSU",
+      "team": "RB",
+      "grid": 11,
+      "qualifyingGap": 0.964,
+      "strategy": "S-H-H@14,34",
+      "actual": {
+        "position": 14,
+        "laps": 56,
+        "time": 5514.587
+      }
+    },
+    {
+      "driver": "STR",
+      "team": "Aston Martin",
+      "grid": 12,
+      "qualifyingGap": 0.8,
+      "strategy": "S-H-H@9,27",
+      "actual": {
+        "position": 10,
+        "laps": 57,
+        "time": 5598.281
+      }
+    },
+    {
+      "driver": "ALB",
+      "team": "Williams",
+      "grid": 13,
+      "qualifyingGap": 1.056,
+      "strategy": "S-H-H@15,36",
+      "actual": {
+        "position": 15,
+        "laps": 56,
+        "time": 5516.986
+      }
+    },
+    {
+      "driver": "RIC",
+      "team": "RB",
+      "grid": 14,
+      "qualifyingGap": 1.113,
+      "strategy": "S3-H-S@13,35",
+      "actual": {
+        "position": 13,
+        "laps": 56,
+        "time": 5514.21
+      }
+    },
+    {
+      "driver": "MAG",
+      "team": "Haas F1 Team",
+      "grid": 15,
+      "qualifyingGap": 1.364,
+      "strategy": "S-H-H@11,32",
+      "actual": {
+        "position": 12,
+        "laps": 56,
+        "time": 5513.56
+      }
+    },
+    {
+      "driver": "BOT",
+      "team": "Kick Sauber",
+      "grid": 16,
+      "qualifyingGap": 1.591,
+      "strategy": "S-H-H@12,30",
+      "actual": {
+        "position": 19,
+        "laps": 56,
+        "time": 5588.289
+      }
+    },
+    {
+      "driver": "ZHO",
+      "team": "Kick Sauber",
+      "grid": 17,
+      "qualifyingGap": 1.592,
+      "strategy": "S-H-H@9,28",
+      "actual": {
+        "position": 11,
+        "laps": 56,
+        "time": 5511.913
+      }
+    },
+    {
+      "driver": "SAR",
+      "team": "Williams",
+      "grid": 18,
+      "qualifyingGap": 1.605,
+      "strategy": "S-H-H-S@10,28,40",
+      "actual": {
+        "position": 20,
+        "laps": 55,
+        "time": 5526.013
+      }
+    },
+    {
+      "driver": "OCO",
+      "team": "Alpine",
+      "grid": 19,
+      "qualifyingGap": 1.628,
+      "strategy": "S-H-H@10,30",
+      "actual": {
+        "position": 17,
+        "laps": 56,
+        "time": 5536.618
+      }
+    },
+    {
+      "driver": "GAS",
+      "team": "Alpine",
+      "grid": 20,
+      "qualifyingGap": 1.783,
+      "strategy": "S-H-H-S@12,31,43",
+      "actual": {
+        "position": 18,
+        "laps": 56,
+        "time": 5537.599
+      }
+    }
+  ]
+}
