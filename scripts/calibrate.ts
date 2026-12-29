@@ -4,7 +4,8 @@
  */
 import { writeFileSync } from "node:fs";
 import type { ModelParams } from "../src/types.ts";
-import { loadLaps, type LapRow } from "../src/openf1.ts";
+import type { LapRow } from "../src/laps.ts";
+import { loadLaps } from "./raw.ts";
 import { type Fit, logistic, ols } from "./regression.ts";
 
 const RACE_LAPS = 57;

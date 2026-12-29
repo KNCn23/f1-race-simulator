@@ -8,7 +8,7 @@
  * strategy that was really used gives back the real race exactly.
  */
 import { cleanLap, passProbability } from "./model.ts";
-import type { LapRow } from "./openf1.ts";
+import { type LapRow, withGaps } from "./laps.ts";
 import { normal, Stream, uniform } from "./rng.ts";
 import { validateStrategy } from "./strategy.ts";
 import type { Compound, ModelParams, RaceResult, Strategy } from "./types.ts";
@@ -40,8 +40,29 @@ export interface WhatIf {
   meanPosition: number;
   /** Share of runs finishing in each position. */
   positions: Map<number, number>;
+  /** Race time after each lap over all runs. */
+  trace: { p10: number; p50: number; p90: number }[];
   betterRate: number;
   worseRate: number;
+}
+
+/** Lookups that are the same for every run over one race. */
+interface RaceIndex { byDriver: Map<string, LapRow[]>; byLap: Map<string, Map<number, LapRow>>; stuck: Set<LapRow> }
+const indexes = new WeakMap<LapRow[], RaceIndex>();
+
+function indexOf(race: LapRow[]): RaceIndex {
+  let index = indexes.get(race);
+  if (!index) {
+    const byDriver = Map.groupBy(race, (r) => r.driver);
+    const sameLap = Map.groupBy(race, (r) => r.lap);
+    index = {
+      byDriver,
+      byLap: new Map([...byDriver].map(([d, rows]) => [d, new Map(rows.map((r) => [r.lap, r]))])),
+      stuck: new Set(race.filter((r) => sameLap.get(r.lap)!.some((o) => o.cum < r.cum && r.cum - o.cum < HELD_UP_GAP))),
+    };
+    indexes.set(race, index);
+  }
+  return index;
 }
 
 const median = (xs: number[]) => xs.toSorted((a, b) => a - b)[xs.length >> 1]!;
@@ -53,7 +74,7 @@ export function replay(race: LapRow[], raceLaps: number, base: ModelParams, driv
   });
   const dirtyAirLoss = Math.max(0, base.traffic.dirtyAirLoss + DIRTY_AIR_SD * normal(seed, Stream.degradation, 3, 0));
   const p: ModelParams = { ...base, tyres: wear, traffic: { ...base.traffic, dirtyAirLoss } };
-  const byDriver = Map.groupBy(race, (r) => r.driver);
+  const { byDriver, byLap, stuck } = indexOf(race);
   const own = byDriver.get(driver);
   if (!own) throw new Error(`no laps for driver "${driver}"`);
   if (own.some((r, i) => r.lap !== i + 1)) throw new Error(`incomplete lap data for ${driver}`);
@@ -62,17 +83,23 @@ export function replay(race: LapRow[], raceLaps: number, base: ModelParams, driv
     cleanLap(p, level, r.compound as Compound, r.age, raceLaps - r.lap);
   const dirty = (gap: number) => (gap < p.traffic.dirtyAirGap ? p.traffic.dirtyAirLoss : 0);
   /** Pace of each driver relative to the reference car, from normal laps only. */
-  const level = new Map([...byDriver].map(([d, rows]) => {
-    const normalLaps = rows.filter((r) => r.lap > 1 && !r.inLap && !r.outLap);
-    return [d, normalLaps.length ? median(normalLaps.map((r) => r.time - model(r, 0) - dirty(r.gapAhead))) : 0];
-  }));
-  const pace = level.get(driver)!;
+  const levels = new Map<string, number>();
+  const level = (d: string): number => {
+    let value = levels.get(d);
+    if (value === undefined) {
+      const normalLaps = byDriver.get(d)!.filter((r) => r.lap > 1 && !r.inLap && !r.outLap);
+      value = normalLaps.length ? median(normalLaps.map((r) => r.time - model(r, 0) - dirty(r.gapAhead))) : 0;
+      levels.set(d, value);
+    }
+    return value;
+  };
+  const pace = level(driver);
 
   /** Time lost on a lap because a rival was in the way. It is only lost again if the replay blocks the car again. */
   const heldUp = (r: LapRow) => {
     if (r.lap === 1 || r.inLap || r.outLap || r.gapAhead >= p.traffic.dirtyAirGap) return 0;
-    if (!race.some((o) => o.lap === r.lap && o.cum < r.cum && r.cum - o.cum < HELD_UP_GAP)) return 0;
-    return Math.max(0, r.time - model(r, level.get(r.driver)!) - dirty(r.gapAhead));
+    if (!stuck.has(r)) return 0;
+    return Math.max(0, r.time - model(r, level(r.driver)) - dirty(r.gapAhead));
   };
 
   // Split the unexplained part of each lap: stops keep theirs when they move, laps keep theirs in place.
@@ -88,7 +115,7 @@ export function replay(race: LapRow[], raceLaps: number, base: ModelParams, driv
     else lapResidual[i] = rest - heldUp(r);
   });
 
-  const rivals = [...byDriver].filter(([d]) => d !== driver).map(([d, rows], id) => ({ d, id, delay: 0, rows: new Map(rows.map((r) => [r.lap, r])) }));
+  const rivals = [...byLap].filter(([d]) => d !== driver).map(([d, rows], id) => ({ d, id, delay: 0, rows }));
   const cums: number[] = [];
   let tyre = { ...real.start, ...alt.start };
   let prev = 0;
@@ -126,7 +153,7 @@ export function replay(race: LapRow[], raceLaps: number, base: ModelParams, driv
         if (reallyBehind && row.cum < r.now.cum && !row.inLap && !row.outLap) continue; // this pass really happened
         // Following closer than minGap is only accepted where the real car did it.
         if (cum >= r.finish && reallyBehind && row.cum - r.now.cum < p.traffic.minGap) continue;
-        const advantage = model(r.now, level.get(r.rival.d)!) - clean;
+        const advantage = model(r.now, level(r.rival.d)) - clean;
         if (cum < r.finish && uniform(seed, Stream.overtake, r.rival.id, lap) < passProbability(p, advantage)) continue;
         cum = r.finish + p.traffic.minGap;
         break;
@@ -135,7 +162,7 @@ export function replay(race: LapRow[], raceLaps: number, base: ModelParams, driv
       for (const r of onTrack) {
         if (r.start <= prev || r.finish >= cum) continue;
         if (realBefore < r.before.cum && row.cum > r.now.cum && !row.inLap && !row.outLap) continue; // really happened
-        const advantage = clean - model(r.now, level.get(r.rival.d)!);
+        const advantage = clean - model(r.now, level(r.rival.d));
         if (uniform(seed, Stream.overtake, r.rival.id, lap, 1) >= passProbability(p, advantage)) {
           r.rival.delay += cum + p.traffic.minGap - r.finish;
         }
@@ -161,9 +188,11 @@ export function whatIf(race: LapRow[], raceLaps: number, params: ModelParams, dr
   const gains: number[] = [];
   const clear: number[] = [];
   const positions = new Map<number, number>();
+  const cums: number[][] = own.map(() => []);
   for (let i = 0; i < runs; i++) {
     const r = replay(race, raceLaps, params, driver, real, alt, firstSeed + i);
     gains.push(actual.total - r.total);
+    r.cums.forEach((c, lap) => cums[lap]!.push(c));
     clear.push(actual.total - replay(race, raceLaps, params, driver, real, alt, firstSeed + i, false).total);
     positions.set(r.position, (positions.get(r.position) ?? 0) + 1 / runs);
   }
@@ -172,6 +201,11 @@ export function whatIf(race: LapRow[], raceLaps: number, params: ModelParams, dr
     driver, strategy: alt, realTime: own.at(-1)!.cum, realPosition: actual.position,
     gains: gains.sort((a, b) => a - b), clearTrackGain: median(clear),
     meanPosition: [...positions].reduce((s, [pos, v]) => s + pos * v, 0), positions,
+    trace: cums.map((xs) => {
+      xs.sort((a, b) => a - b);
+      const q = (x: number) => xs[Math.floor(x * (xs.length - 1))]!;
+      return { p10: q(0.1), p50: q(0.5), p90: q(0.9) };
+    }),
     betterRate: share((x) => x < actual.position), worseRate: share((x) => x > actual.position),
   };
 }
@@ -184,15 +218,8 @@ export function shiftStop(s: Strategy, stop: number, by: number): Strategy {
 
 /** Turns a simulated race into the format of the real lap data, to test the replay where the truth is known. */
 export function toLapRows(race: RaceResult): LapRow[] {
-  return race.classification.flatMap((c) => c.laps.map((l, i): LapRow => {
-    const before = c.laps[i - 1];
-    let gapAhead = Infinity, carAhead: string | null = null;
-    if (before) {
-      for (const o of race.classification) {
-        const gap = before.cum - (o.laps[i - 1]?.cum ?? Infinity);
-        if (gap > 0 && gap < gapAhead) [gapAhead, carAhead] = [gap, o.driver];
-      }
-    }
-    return { driver: c.driver, lap: l.lap, time: l.time, cum: l.cum, compound: l.compound, age: l.age, inLap: l.pitted, outLap: !!before?.pitted, gapAhead, carAhead };
-  }));
+  return withGaps(race.classification.flatMap((c) => c.laps.map((l, i) => ({
+    driver: c.driver, lap: l.lap, time: l.time, cum: l.cum, compound: l.compound, age: l.age,
+    inLap: l.pitted, outLap: !!c.laps[i - 1]?.pitted,
+  }))));
 }

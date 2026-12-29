@@ -10,6 +10,7 @@
     "sim": "node src/cli.ts",
     "test": "node --test \"tests/*.test.ts\"",
     "typecheck": "tsc",
+    "web:build": "node --disable-warning=ExperimentalWarning scripts/build-web.ts",
     "data:fetch": "node scripts/fetch-data.ts",
     "data:build": "node scripts/calibrate.ts && node scripts/build-scenario.ts",
     "validate": "node scripts/validate.ts"

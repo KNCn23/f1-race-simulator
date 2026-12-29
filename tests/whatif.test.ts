@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { test } from "node:test";
-import { loadLaps } from "../src/openf1.ts";
-import { bahrain2024, bahrain2024Actual } from "../src/scenarios.ts";
+import { loadLaps } from "../scripts/raw.ts";
+import { bahrain2024, bahrain2024Actual, bahrain2024Laps } from "../src/scenarios.ts";
 import { simulateRace } from "../src/simulate.ts";
 import { formatStrategy, parseStrategy } from "../src/strategy.ts";
 import { replay, shiftStop, toLapRows, whatIf } from "../src/whatif.ts";
@@ -24,8 +24,13 @@ test("replaying the strategy really used gives back the race, for every driver",
   }
 });
 
-test("the same holds for the real 2024 race", { skip: !existsSync(new URL("../data/raw/2024-race-laps.json", import.meta.url)) && "raw data not downloaded" }, () => {
-  const rows = loadLaps("2024-race");
+test("the committed lap data equals the raw OpenF1 data", { skip: !existsSync(new URL("../data/raw/2024-race-laps.json", import.meta.url)) && "raw data not downloaded" }, () => {
+  const byKey = (rows: ReturnType<typeof bahrain2024Laps>) => rows.toSorted((a, b) => a.driver.localeCompare(b.driver) || a.lap - b.lap);
+  assert.deepEqual(byKey(bahrain2024Laps()), byKey(loadLaps("2024-race")));
+});
+
+test("the same holds for the real 2024 race", () => {
+  const rows = bahrain2024Laps();
   for (const { driver, position, time } of bahrain2024Actual) {
     const s = bahrain2024.entries.find((e) => e.driver === driver)!.strategy;
     const r = replay(rows, 57, bahrain2024.params, driver, s, s, 1);

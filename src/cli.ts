@@ -1,17 +1,15 @@
 import { parseArgs } from "node:util";
 import { compareStrategies, monteCarlo } from "./montecarlo.ts";
-import { bahrain2024 } from "./scenarios.ts";
+import { bahrain2024, bahrain2024Laps } from "./scenarios.ts";
 import { simulateRace } from "./simulate.ts";
 import { formatStrategy, parseStrategy, validateStrategy } from "./strategy.ts";
 import type { RaceResult, Scenario, Strategy } from "./types.ts";
-import { loadLaps } from "./openf1.ts";
 import { shiftStop, whatIf } from "./whatif.ts";
 
 const HELP = `Usage: node src/cli.ts <command> [options]
 
 Commands
   whatif       Replay the real 2024 Bahrain GP with one driver's stops changed
-               (needs the real lap times: run "npm run data:fetch" once)
   race         Simulate one race and print the classification
   montecarlo   Simulate many races and print finishing probabilities
   compare      Compare pit strategies for one driver over the same random races
@@ -124,7 +122,7 @@ function main(): void {
     if ([values.earlier, values.later, values.strategy].filter((v) => v !== undefined).length > 1) {
       throw new Error("use only one of --earlier, --later and --strategy");
     }
-    const race = loadLaps("2024-race");
+    const race = bahrain2024Laps();
     const lapsDriven = race.filter((r) => r.driver === driver).length;
     let options: Strategy[];
     if (values.strategy) options = values.strategy.map(parseStrategy);
@@ -136,7 +134,7 @@ function main(): void {
       });
     }
     const results = options.map((s) => whatIf(race, scenario.laps, scenario.params, driver, real, s, runs, seed));
-    if (values.json) return json(results.map(({ positions, strategy, ...r }) => ({ strategy: formatStrategy(strategy), ...r, positions: Object.fromEntries(positions) })));
+    if (values.json) return json(results.map(({ positions, strategy, trace, ...r }) => ({ strategy: formatStrategy(strategy), ...r, positions: Object.fromEntries(positions) })));
     const signed = (x: number) => (Math.abs(x) < 0.05 ? "0.0" : (x > 0 ? "+" : "") + x.toFixed(1));
     console.log(`${scenario.name}, real race: ${driver} finished P${results[0]!.realPosition} with ${formatStrategy(real)}\n`);
     console.log(table(["What if", "Clear track", "In traffic", "10-90%", "Mean pos", "Better", "Worse"], results.map((r) => {

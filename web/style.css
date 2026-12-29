@@ -1,0 +1,124 @@
+/* A pit wall at night-race dusk: cool concrete, asphalt ink, one petrol line for the race that did not happen. */
+:root {
+  --ground: #dfe5e8; --panel: #f7f9fa; --ink: #17242b; --soft: #4d5f69; --line: #bcc8ce;
+  --what: #00708a; --band: #00708a2e; --was: #17242b; --rival: #7f8f98;
+  --board: #17242b; --board-slot: #22343d; --board-ink: #fbf6d8; --board-soft: #a9b9c0;
+  --soft-tyre: #d9303e; --medium-tyre: #f2c21a; --hard-tyre: #ffffff; --tyre-ink: #14191c;
+  --sign: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Arial Narrow", sans-serif;
+  --text: system-ui, "Segoe UI", sans-serif;
+  --left: 46px; --right: 54px;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #17242b; --panel: #1f3039; --ink: #e8eef0; --soft: #a9b9c0; --line: #3a4f5a;
+    --what: #42b9d3; --band: #42b9d338; --was: #e8eef0; --rival: #7e929c;
+    --board: #0c1418; --board-slot: #1b2a32; --hard-tyre: #f2f4f5;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 16px/1.5 var(--text); }
+header, main, footer { max-width: 1240px; margin: 0 auto; padding: 0 24px; }
+header { padding-top: 36px; }
+h1 { font: 700 clamp(2rem, 5vw, 3.5rem)/1.02 var(--sign); margin: 0 0 10px; letter-spacing: -0.01em; text-wrap: balance; }
+h2 { font: 600 1.25rem/1.2 var(--sign); margin: 0; }
+header p { max-width: 62ch; margin: 0; color: var(--soft); }
+a { color: inherit; text-underline-offset: 3px; }
+button, select, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--what); outline-offset: 2px; }
+
+.drivers { border: 0; padding: 0; margin: 24px 0 16px; min-width: 0; }
+.drivers legend { padding: 0; font-size: 0.875rem; color: var(--soft); margin-bottom: 6px; }
+#drivers { display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px; }
+#drivers label { position: relative; display: grid; justify-items: center; padding: 5px 0 6px; background: var(--panel); border-radius: 5px; cursor: pointer; font: 600 1rem/1.15 var(--sign); }
+#drivers label span { font: 0.75rem var(--text); color: var(--soft); }
+#drivers input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+#drivers label:hover { box-shadow: inset 0 0 0 2px var(--line); }
+#drivers label:has(:checked) { background: var(--what); color: var(--panel); }
+#drivers label:has(:checked) span { color: inherit; }
+#drivers label:has(:focus-visible) { outline: 3px solid var(--ink); outline-offset: 2px; }
+
+.wall { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.race { background: var(--panel); border-radius: 8px; padding: 18px 18px 14px; min-width: 0; }
+.race-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 36px; margin-bottom: 14px; }
+.race-head button, .stops button { border: 1px solid var(--line); background: none; border-radius: 5px; padding: 4px 12px; cursor: pointer; }
+.race-head button:hover, .stops button:hover { border-color: var(--ink); }
+.race-head button { white-space: nowrap; }
+
+/* The strips and the chart share one lap axis, so a stop sits right above its drop. */
+.plot { position: relative; }
+.strip { position: relative; margin: 0 var(--right) 0 var(--left); display: block; }
+.strip::before { content: attr(data-label); position: absolute; right: calc(100% + 8px); top: 50%; translate: 0 -50%; font-size: 0.75rem; line-height: 1.1; color: var(--soft); text-align: right; }
+.strip.real { height: 10px; margin-bottom: 8px; }
+.strip.mine { height: 38px; margin-bottom: 10px; touch-action: pan-y; }
+.stint { position: absolute; inset-block: 0; border-radius: 4px; border: 1px solid #14191c55; font: 600 0.9375rem var(--sign); display: grid; place-items: center; color: var(--tyre-ink); overflow: hidden; }
+.SOFT { background: var(--soft-tyre); color: #fff; } .MEDIUM { background: var(--medium-tyre); } .HARD { background: var(--hard-tyre); }
+.handle { position: absolute; top: -5px; bottom: -5px; width: 44px; margin-left: -22px; padding: 0; border: 0; background: none; cursor: ew-resize; touch-action: none; border-radius: 6px; }
+.handle::before { content: ""; position: absolute; inset: 0 17px; background: var(--what); border: 2px solid var(--panel); border-radius: 5px; }
+.handle:hover::before, .handle.dragging::before { inset-inline: 15px; }
+
+#chart { display: block; width: 100%; height: 380px; touch-action: pan-y; }
+#chart text { font: 12px var(--text); fill: var(--soft); }
+#chart .name { font: 600 14px var(--sign); }
+#chart .name.me { fill: var(--ink); }
+#chart .grid { stroke: var(--line); stroke-width: 1; }
+#chart .rival { fill: none; stroke: var(--rival); stroke-width: 1.25; opacity: 0.8; }
+#chart .was { fill: none; stroke: var(--was); stroke-width: 2; stroke-dasharray: 3 4; }
+#chart .what { fill: none; stroke: var(--what); stroke-width: 2.5; stroke-linejoin: round; }
+#chart .band { fill: var(--band); }
+#chart .cross { stroke: var(--soft); stroke-width: 1; }
+#tip { position: absolute; pointer-events: none; background: var(--ink); color: var(--panel); border-radius: 5px; padding: 6px 10px; font-size: 0.8125rem; line-height: 1.4; white-space: nowrap; }
+#tip b { font: 600 0.9375rem var(--sign); display: block; }
+.legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0 0; padding: 0; font-size: 0.875rem; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.key { width: 22px; height: 0; border-top: 2px solid var(--rival); }
+.key.what { border-top: 3px solid var(--what); box-shadow: 0 0 0 4px var(--band); }
+.key.was { border-top: 2px dashed var(--was); }
+.note { margin: 6px 0 0; font-size: 0.875rem; color: var(--soft); }
+
+/* The board a mechanic would hold over the pit wall. */
+.board { background: var(--board); color: var(--board-ink); border-radius: 8px; padding: 10px; display: grid; gap: 6px; font-family: var(--sign); }
+.board div { background: var(--board-slot); border-radius: 3px; padding: 4px 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; font-size: 2.75rem; line-height: 1.12; font-weight: 700; font-variant-numeric: tabular-nums; }
+.board small { font: 0.875rem var(--text); color: var(--board-soft); }
+.verdict { margin: 12px 2px; }
+.stops { background: var(--panel); border-radius: 8px; padding: 12px 14px; display: grid; gap: 8px; }
+.stops .row { display: grid; grid-template-columns: 58px 76px 1fr 32px; gap: 8px; align-items: center; font-size: 0.9375rem; }
+.stops input, .stops select { width: 100%; height: 34px; background: var(--ground); border: 1px solid var(--line); border-radius: 5px; padding: 0 8px; }
+.stops .row button { padding: 0; height: 32px; }
+.error { color: var(--ink); font-weight: 600; margin: 10px 2px; }
+.error:empty { display: none; }
+/* The last valid result stays on the page, but must not pass for the current one. */
+.invalid :is(.board, .verdict, #chart, #chances) { opacity: 0.25; }
+
+.chances { margin-top: 28px; }
+#chances { margin-top: 10px; display: grid; gap: 5px; max-width: 720px; }
+.chance { display: grid; grid-template-columns: 34px 1fr; align-items: center; gap: 10px; }
+.chance b { font: 600 1rem var(--sign); }
+.chance .track { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; }
+.chance i { height: 18px; min-width: 2px; background: var(--what); border-radius: 0 4px 4px 0; }
+details { margin-top: 24px; }
+summary { cursor: pointer; font: 600 1.0625rem var(--sign); }
+.scroll { max-height: 340px; overflow: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: right; padding: 4px 18px 4px 0; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: var(--ground); font-weight: 600; }
+.about { margin: 32px 0; max-width: 68ch; }
+.about p { margin: 8px 0; }
+footer { padding-block: 16px 36px; font-size: 0.8125rem; color: var(--soft); }
+
+@media (max-width: 960px) {
+  #drivers { grid-template-columns: repeat(10, 1fr); }
+  /* The board moves above the chart, so the result stays in view while dragging. */
+  .wall { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .wall aside { display: contents; }
+  .wall .board { order: -1; grid-template-columns: 1fr 1fr; padding: 6px; gap: 4px; }
+  .board div { font-size: 1.75rem; padding: 3px 10px; }
+  .verdict, .error { margin-block: 0; }
+}
+@media (max-width: 560px) {
+  :root { --left: 34px; --right: 38px; }
+  header, main, footer { padding-inline: 14px; }
+  #drivers { grid-template-columns: repeat(5, 1fr); }
+  .race { padding: 14px 10px; }
+  #chart { height: 300px; }
+}

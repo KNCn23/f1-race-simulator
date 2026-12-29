@@ -4,6 +4,10 @@
 Grand Prix with one driver's pit stops changed and shows what it would have
 cost or gained, traffic included.
 
+**[Try it in the browser](https://kncn23.github.io/f1-race-simulator/)**
+
+[![Moving Hamilton's second stop in the demo](web/preview.jpg)](https://kncn23.github.io/f1-race-simulator/)
+
 Underneath is a lap-by-lap race simulator (tyre wear, fuel, pit stops,
 overtaking, retirements, safety cars) that can also run whole races from scratch.
 
@@ -14,7 +18,6 @@ TypeScript with no runtime dependencies. The core does not touch Node APIs, so i
 Needs Node 24 or newer, which runs TypeScript directly. No install step.
 
 ```bash
-npm run data:fetch   # once: real lap times from OpenF1, about 1.4 MB
 node src/cli.ts whatif --driver HAM --stop 2 --earlier 2
 ```
 
@@ -23,14 +26,14 @@ Bahrain Grand Prix 2024, real race: HAM finished P7 with S3-H-H@12,33
 
 What if       Clear track  In traffic        10-90%  Mean pos  Better  Worse
 ------------  -----------  ----------  ------------  --------  ------  -----
-S3-H-H@12,31       -1.3 s      -1.8 s  -4.6 to +1.0      6.63   36.9%   0.3%
+S3-H-H@12,31       -1.3 s      -1.7 s  -4.5 to +1.0      6.61   39.3%   0.4%
 ```
 
-He would have been about 2 s slower overall, yet had a 37% chance of finishing a
+He would have been about 2 s slower overall, yet had a 39% chance of finishing a
 place higher: the early stop puts him ahead of Norris on the road. Leave out
 `--earlier` to try every shift up to 6 laps, or pass a full plan with `--strategy`.
 
-The other modes simulate the race from the grid and need no download:
+The other modes simulate the race from the grid:
 
 ```bash
 node src/cli.ts race --seed 5 --lap-chart
@@ -92,6 +95,7 @@ npm test
 npm run data:fetch   # about 1.4 MB from OpenF1 into data/raw
 npm run data:build   # refit the parameters
 npm run validate     # the numbers above
+npm run web:build    # the demo, into dist/
 ```
 
 ## Related
